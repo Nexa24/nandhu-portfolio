@@ -265,8 +265,8 @@
     heroDescription: "I create engaging visual experiences through cinematic storytelling, creative editing, and compelling content. From short-form reels to commercial videos, I turn ideas into impactful visuals.",
     profileImage: "assets/nandhu_profile.jpg",
     contactEmail: "edits@nandhuiie.tech",
-    phone: "+91 94477 46535",
-    whatsappNumber: "+919447746535",
+    phone: "+91 70121185694",
+    whatsappNumber: "+9170121185694",
     instagramUrl: "https://instagram.com/nandhuiie",
     location: "Kerala / Bangalore, India",
     status: "published",
@@ -278,7 +278,7 @@
     title: "Video Editor & Content Creator",
     email: "edits@nandhuiie.tech",
     portfolioUrl: "https://nandhuiie.tech",
-    whatsapp: "+919447746535",
+    whatsapp: "+9170121185694",
     instagram: "https://instagram.com/nandhuiie",
     sessionTimeoutHours: 48
   };

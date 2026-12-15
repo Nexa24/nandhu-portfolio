@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initDynamicRoleTyping();
   initReelPopout();
   initAutoPlayVisibleVideos();
-  initAmbientMusic();
   initClickSound();
   initLensGallery();
   initWorksPage();
@@ -1225,9 +1224,6 @@ window.openVideoPlayer = function (id) {
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 
-  // Duck ambient background music when video modal plays
-  if (window.duckAmbientAudio) window.duckAmbientAudio(true);
-
   // Play video smoothly
   videoPlayer.play().catch(() => { });
 };
@@ -1253,8 +1249,6 @@ function initModalClose() {
       embedContainer.innerHTML = '';
       embedContainer.style.display = 'none';
     }
-    // Restore ambient background music
-    if (window.duckAmbientAudio) window.duckAmbientAudio(false);
   };
 
   closeBtn.addEventListener('click', close);
@@ -1929,137 +1923,6 @@ function initReelPopout() {
       }
     }
   });
-}
-
-// Background Ambient Music Controller ("Serene Edit.mp3")
-function initAmbientMusic() {
-  const audio = document.getElementById('bg-ambient-audio');
-  const toggleBtn = document.getElementById('sound-toggle-btn');
-  const mobileToggleBtn = document.getElementById('mobile-sound-toggle-btn');
-  const statusText = toggleBtn ? toggleBtn.querySelector('.sound-status-text') : null;
-  const mobileStatusText = document.getElementById('mobile-sound-text');
-  if (!audio) return;
-
-  const TARGET_VOLUME = 0.35;
-  let isMutedByUser = false;
-  let wasPlayingBeforeDuck = false;
-  let fadeInterval = null;
-
-  audio.volume = TARGET_VOLUME;
-
-  function updateSoundUI(isPlaying) {
-    if (toggleBtn) {
-      if (isPlaying) {
-        toggleBtn.classList.add('playing');
-        toggleBtn.setAttribute('aria-label', 'Mute ambient sound');
-        if (statusText) statusText.textContent = 'Sound ON';
-      } else {
-        toggleBtn.classList.remove('playing');
-        toggleBtn.setAttribute('aria-label', 'Play ambient sound');
-        if (statusText) statusText.textContent = 'Sound';
-      }
-    }
-
-    if (mobileToggleBtn) {
-      if (isPlaying) {
-        mobileToggleBtn.classList.add('playing');
-        if (mobileStatusText) mobileStatusText.textContent = 'Ambient Music: ON (Serene Edit)';
-      } else {
-        mobileToggleBtn.classList.remove('playing');
-        if (mobileStatusText) mobileStatusText.textContent = 'Ambient Music: OFF (Serene Edit)';
-      }
-    }
-  }
-
-  function fadeIn(targetVol = TARGET_VOLUME, duration = 800) {
-    clearInterval(fadeInterval);
-    audio.volume = 0;
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        updateSoundUI(true);
-        const step = targetVol / (duration / 50);
-        fadeInterval = setInterval(() => {
-          if (audio.volume + step >= targetVol) {
-            audio.volume = targetVol;
-            clearInterval(fadeInterval);
-          } else {
-            audio.volume += step;
-          }
-        }, 50);
-      }).catch(() => {
-        updateSoundUI(false);
-      });
-    }
-  }
-
-  function fadeOut(onComplete, duration = 400) {
-    clearInterval(fadeInterval);
-    const step = audio.volume / (duration / 50);
-    fadeInterval = setInterval(() => {
-      if (audio.volume - step <= 0.02) {
-        audio.volume = 0;
-        clearInterval(fadeInterval);
-        audio.pause();
-        updateSoundUI(false);
-        if (onComplete) onComplete();
-      } else {
-        audio.volume -= step;
-      }
-    }, 50);
-  }
-
-  function togglePlay() {
-    if (audio.paused || audio.volume === 0) {
-      isMutedByUser = false;
-      fadeIn();
-    } else {
-      isMutedByUser = true;
-      fadeOut();
-    }
-  }
-
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePlay();
-    });
-  }
-
-  if (mobileToggleBtn) {
-    mobileToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePlay();
-    });
-  }
-
-  // Gracefully start ambient music on user's first interaction with document
-  const handleFirstInteraction = () => {
-    if (!isMutedByUser && audio.paused) {
-      fadeIn();
-    }
-    document.removeEventListener('click', handleFirstInteraction);
-    document.removeEventListener('keydown', handleFirstInteraction);
-    document.removeEventListener('touchstart', handleFirstInteraction);
-  };
-
-  document.addEventListener('click', handleFirstInteraction, { once: true });
-  document.addEventListener('keydown', handleFirstInteraction, { once: true });
-  document.addEventListener('touchstart', handleFirstInteraction, { once: true });
-
-  // Expose ducking helper for videos & modals
-  window.duckAmbientAudio = function (duck) {
-    if (duck) {
-      wasPlayingBeforeDuck = !audio.paused && audio.volume > 0;
-      if (wasPlayingBeforeDuck) {
-        fadeOut(null, 300);
-      }
-    } else {
-      if (wasPlayingBeforeDuck && !isMutedByUser) {
-        fadeIn(TARGET_VOLUME, 800);
-      }
-    }
-  };
 }
 
 // Global UI Click Sound ("juniorsoundays-ui-sound-72-527849.mp3")
